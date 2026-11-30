@@ -55,12 +55,12 @@ Claude Code 기본 기능(하위 에이전트, 스킬, 훅, 플러그인)만 사
 
 ### 1. 마켓플레이스로 설치 (권장)
 
-이 저장소를 GitHub에 올렸다고 가정한다. `<owner>/<repo>`를 실제 저장소로 바꾼다.
+저장소: https://github.com/orlein/beaver-team
 
 **컴퓨터 전체에 적용**
 
 ```bash
-claude plugin marketplace add <owner>/<repo>
+claude plugin marketplace add orlein/beaver-team
 claude plugin install beaver-team@beavercoding
 ```
 
@@ -78,7 +78,7 @@ claude plugin install beaver-team@beavercoding --scope project
 ```json
 {
   "extraKnownMarketplaces": {
-    "beavercoding": { "source": { "source": "github", "repo": "<owner>/<repo>" } }
+    "beavercoding": { "source": { "source": "github", "repo": "orlein/beaver-team" } }
   },
   "enabledPlugins": { "beaver-team@beavercoding": true }
 }

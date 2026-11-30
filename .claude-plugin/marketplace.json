@@ -2,7 +2,7 @@
   "name": "beavercoding",
   "description": "BeaverCoding이 배포하는 Claude Code 플러그인 모음",
   "owner": {
-    "name": "BeaverCoding"
+    "name": "orlein"
   },
   "plugins": [
     {

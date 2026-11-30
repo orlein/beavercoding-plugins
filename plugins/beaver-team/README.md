@@ -5,7 +5,7 @@ Claude Code용 위임 구조 플러그인. 사용자는 비서와만 대화한�
 ## 설치
 
 ```bash
-/plugin install beaver-team --marketplace <owner>/<repo>
+/plugin install beaver-team --marketplace orlein/beaver-team
 ```
 
 또는 셸에서:
