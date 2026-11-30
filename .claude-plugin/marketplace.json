@@ -1,0 +1,14 @@
+{
+  "name": "beavercoding",
+  "description": "BeaverCoding이 배포하는 Claude Code 플러그인 모음",
+  "owner": {
+    "name": "BeaverCoding"
+  },
+  "plugins": [
+    {
+      "name": "beaver-team",
+      "source": "./plugins/beaver-team",
+      "description": "대표 → 비서 → 리더 위임 구조. 비서와만 대화하면 비서가 프로젝트 역할을 구성·재편하며 업무를 맡기고, 훅이 완료를 기계 검증한다."
+    }
+  ]
+}

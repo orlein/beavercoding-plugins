@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "log": true,
+  "roles": {
+    "impl-lead": { "verify": true },
+    "design-lead": { "verify": true }
+  },
+  "verify": {
+    "commands": [],
+    "timeoutSec": 600,
+    "maxBlocks": 3
+  }
+}
