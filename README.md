@@ -1,8 +1,8 @@
 # beaver-team
 
-Claude Code용 위임 구조 플러그인. 사용자는 비서와만 대화한다. Sonnet 비서가 대화를 듣고 정리하면, 플래너가 업무의 중요도와 복잡도에 맞는 모델로 판단과 설계를 한다. 비서는 그 설계에 따라 프로젝트 역할에게 업무를 맡긴다. 코드를 바꾸는 역할은 각자 git worktree에서 **동시에** 일하고, 비서가 결과를 병합한다. 역할이 종료하려 하면 훅이 그 역할의 worktree에서 테스트·타입 검사·린트를 강제 실행한다.
+Claude Code용 위임 구조 플러그인. 사용자는 비서와만 대화한다. Sonnet 비서가 대화를 듣고 정리하면, 플래너가 업무의 중요도와 복잡도에 맞는 모델로 판단과 설계를 한다. 비서는 그 설계에 따라 프로젝트 역할에게 업무를 맡긴다. 코드를 바꾸는 역할은 각자 git worktree에서 **동시에** 일한다. 비서는 병합 스크립트로 결과를 반영한다. 스크립트는 병합 전후에 테스트·타입 검사·린트를 실행하고, 실패하면 병합하지 않거나 되돌린다.
 
-Claude Code 기본 기능(하위 에이전트, 스킬, 훅, 플러그인, worktree)만 사용한다. 외부 프로그램은 훅 실행용 Node.js와 git만 필요하다.
+Claude Code 기본 기능(하위 에이전트, 스킬, 플러그인, worktree)만 사용한다. 훅은 쓰지 않는다. 외부 프로그램은 병합 스크립트 실행용 Node.js와 git만 필요하다.
 
 ## 구조
 
@@ -16,7 +16,8 @@ Claude Code 기본 기능(하위 에이전트, 스킬, 훅, 플러그인, worktr
    └─ [프로젝트 역할] 비서가 추가·수정·이름 변경·통합·분리·삭제
         예: impl-lead, design-lead, backend-lead, balance-designer …
         코드를 바꾸는 역할은 실행마다 자기 worktree와 브랜치에서 동시에 일함
-훅: 프로젝트 역할에 공통 규칙 주입, 종료 시 검증 강제, 시작·종료 기록
+공통 리더 규칙: 역할 파일의 skills 항목으로 시작 시 읽힘
+병합 스크립트: 병합 전후 검증, 실패 시 되돌리기, worktree 정리
 ```
 
 | 구분 | 위치 | 변경 |
@@ -24,7 +25,7 @@ Claude Code 기본 기능(하위 에이전트, 스킬, 훅, 플러그인, worktr
 | 기본 뼈대 (비서, 플래너, 감사, 검증 리더, 탐색, 작업자) | 플러그인 | 플러그인 업데이트로만 |
 | 플래너 등급표 | `ops/team.json`의 `planner.tiers` | 대표가 비서에게 요청해서 |
 | 프로젝트 역할 | `.claude/agents/<역할>.md` | 비서가 `manage-team` 절차로 자유롭게 |
-| 프로젝트 역할의 공통 규칙 | 플러그인 `rules/lead.md` | 훅이 역할 시작 시 주입. 플러그인 업데이트로 모든 프로젝트에 반영 |
+| 프로젝트 역할의 공통 규칙 | 플러그인 스킬 `beaver-team:lead-rules` | 역할 파일 frontmatter의 `skills`로 시작 시 읽힘. 플러그인 업데이트로 모든 프로젝트에 반영 |
 | 프로젝트 역할의 고유 내용 | 역할 파일 본문 | 비서 |
 
 | 에이전트 | 이름 | 모델 |
@@ -65,21 +66,20 @@ Claude Code 기본 기능(하위 에이전트, 스킬, 훅, 플러그인, worktr
 ├─ .claude/worktrees/<이름1>/  ← impl-lead: API 업무 (브랜치 A)
 ├─ .claude/worktrees/<이름2>/  ← impl-lead: 동기화 업무 (브랜치 B)   같은 역할도 동시에 가능
 └─ .claude/worktrees/<이름3>/  ← design-lead: 설정 화면 (브랜치 C)
-비서: A → B → C 순서로 병합, 병합마다 검증 명령 실행 → 검증 리더가 원래 작업 공간에서 최종 검수
+비서: 병합 스크립트로 A → B → C 순서로 병합 (병합 전후 검증) → 검증 리더가 원래 작업 공간에서 최종 검수
 ```
 
 | 단계 | 담당 | 내용 |
 | --- | --- | --- |
 | 분해 | 플래너 | 의존 관계가 없는 업무를 같은 단계로 묶는다. 동시에 실행할 업무끼리 수정 파일이 겹치지 않게 나누고, 병합 순서를 정한다. 공용 기반이 필요하면 먼저 단독으로 실행하는 단계로 뺀다 |
 | 준비 | 비서 | `ops/` 계획을 커밋한다. worktree는 마지막 커밋에서 만들어진다 |
-| 실행 | worktree 역할 | 각자 worktree에서 일하고 커밋한다. 시작할 때 `.beaver/agent.json` 표식을 남기고 준비 명령(의존성 설치)을 실행한다 |
-| 검증 | 훅 | 역할이 종료하려 하면 그 역할의 worktree에서 검증 명령을 실행한다 |
-| 병합 | 비서 | 정해진 순서대로 `git merge --no-ff`. 병합마다 검증 명령을 실행해 어느 병합이 문제인지 바로 찾는다 |
-| 충돌 | 담당 역할 | 비서는 병합을 되돌리고, 같은 역할에게 새 worktree에서 충돌 해결을 맡긴다. 비서는 코드를 직접 고치지 않는다 |
-| 정리 | 비서 | 병합한 worktree와 브랜치를 지운다 |
+| 실행 | worktree 역할 | 각자 worktree에서 일하고 커밋한다. 시작할 때 `.beaver/agent.json` 표식을 남기고 준비 명령(의존성 설치)을 실행한다. 마치기 전에 검증 명령을 직접 실행한다 |
+| 병합 | 비서 (병합 스크립트) | 정해진 순서대로 하나씩 병합한다. worktree에서 검증 → 병합 → 원래 작업 공간에서 검증 → 정리 |
+| 실패 | 담당 역할 | 스크립트가 병합을 취소하거나 되돌린다. 비서는 같은 역할에게 수정이나 충돌 해결을 맡긴다. 비서는 코드를 직접 고치지 않는다 |
+| 다음 단계 | 비서 | 앞 단계 브랜치가 모두 병합된 뒤에 위임한다. worktree는 위임 시점의 마지막 커밋에서 만들어지기 때문이다 |
 
 - 같은 역할이 동시에 여러 번 실행되면 메모리 파일이 병합할 때 충돌한다. 이때 비서는 위임문에 "메모리 기록 보류"를 적고, 역할은 보고서의 "메모리 후보"에 적는다. 감사가 나중에 메모리에 기록한다.
-- worktree를 쓰지 않는 검증 대상 역할은 원래 작업 공간을 함께 쓰므로 한 번에 하나만 실행한다.
+- worktree를 쓰지 않는 역할의 코드 변경 업무는 원래 작업 공간을 함께 쓰므로 한 번에 하나만 실행한다. 끝나면 비서가 병합 스크립트의 `verify`로 원래 작업 공간을 검증한다.
 - 진행 파일(`ops/progress/`)은 각 worktree 안에 있다. 비서에게 진행 상황을 물으면 모든 worktree의 진행 파일을 모아 보고한다.
 
 ## 역할 재편과 메모리 보존
@@ -93,7 +93,8 @@ Claude Code 기본 기능(하위 에이전트, 스킬, 훅, 플러그인, worktr
 ## 요구 사항
 
 - Claude Code 최신 버전 (`claude update`). 개발 시점 검증 버전은 2.1.332.
-- Node.js가 PATH에 있을 것. 훅 스크립트가 Node로 실행된다. Windows, macOS, Linux 모두 같은 스크립트를 쓴다.
+- Node.js가 PATH에 있을 것. 병합 스크립트가 Node로 실행된다. Windows, macOS, Linux 모두 같은 스크립트를 쓴다.
+- 병합 방식을 PR(풀 리퀘스트)로 고르면 `gh` 명령과 원격 저장소 푸시 권한이 필요하다.
 - git 저장소와 커밋 하나 이상. 병렬 작업이 git worktree를 쓰고, 역할 재편 기록이 git 이력을 쓴다. git 저장소가 아니면 병렬 작업 없이 설치할 수 있다.
 - `.claude/settings.json`의 `"worktree": { "baseRef": "head" }`. init이 설정한다. 기본값은 원격 기본 브랜치라서, 푸시하지 않은 계획 커밋이 worktree에 들어가지 않는다.
 - 구독 계정으로 로그인. `ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN` 환경변수가 있으면 구독 대신 API로 과금될 수 있으므로 제거한다. `/status`로 확인한다.
@@ -142,7 +143,7 @@ claude plugin install beaver-team@beavercoding --scope project
 
 `plugins/beaver-team` 폴더를 `~/.claude/skills/beaver-team/`으로 복사한다. 다음 세션부터 모든 프로젝트에서 로드된다.
 
-> 전역 설치해도 `/beaver-team:init`을 실행하지 않은 프로젝트에서는 훅이 아무 동작도 하지 않고, 비서도 자동으로 시작되지 않는다.
+> 전역 설치해도 `/beaver-team:init`을 실행하지 않은 프로젝트에서는 비서가 자동으로 시작되지 않는다. 플러그인은 훅을 쓰지 않으므로 다른 세션에 영향을 주지 않는다.
 
 ## 프로젝트에 적용
 
@@ -150,11 +151,13 @@ claude plugin install beaver-team@beavercoding --scope project
 2. `/beaver-team:init` 실행. 요금제를 미리 정했다면 `/beaver-team:init max` 또는 `/beaver-team:init pro`. 요금제는 플래너 `critical` 등급의 모델을 정한다.
    - 시작 역할 선택: 기본 역할(`impl-lead`, `design-lead`) 또는 비서가 첫 세션에서 설계
    - 검증 명령 확정 (`package.json` 기준으로 후보 제시)
+   - 병합 방식 선택: 로컬 병합, rebase 후 병합, PR로 제출
+   - 기존 `WorktreeCreate` 훅과 기존 worktree 확인
    - `ops/` 운영 파일, `.claude/agents/` 시작 역할, 비서 기본 실행 설정, 권한 허용 목록 생성
 3. Claude Code를 종료하고 다시 `claude` 실행. 비서가 자동으로 시작된다.
-4. `/beaver-team:selftest` 실행. 위임, 공통 규칙 주입, 감사 재개, 훅 차단, 역할 재편과 메모리 이전, 플래너 등급별 모델 지정, worktree 병렬 작업이 실제로 동작하는지 점검한다.
+4. `/beaver-team:selftest` 실행. 위임, 공통 규칙 전달, 감사 재개, 역할 재편과 메모리 이전, 플래너 등급별 모델 지정, worktree 병렬 작업과 병합 스크립트가 실제로 동작하는지 점검한다.
 
-0.1, 0.2 설치본은 `/beaver-team:init`을 다시 실행하면 0.3으로 업그레이드된다. 0.2에서 Pro용으로 프로젝트에 복사한 `.claude/agents/secretary.md`는 업그레이드 중에 제거 여부를 묻는다.
+0.1, 0.2, 0.3 설치본은 `/beaver-team:init`을 다시 실행하면 0.4로 업그레이드된다. 0.3의 훅 설정은 플러그인과 함께 사라지고, 역할 파일에 공통 규칙 항목이 추가된다. 0.2에서 Pro용으로 프로젝트에 복사한 `.claude/agents/secretary.md`는 업그레이드 중에 제거 여부를 묻는다.
 
 ## 작업 내용 확인
 
@@ -165,22 +168,22 @@ claude plugin install beaver-team@beavercoding --scope project
 | 지금 일하는 역할과 실시간 작업 | 입력창 아래 패널에서 역할 선택 → `Enter`. 기록 화면에 입력하면 그 역할에게 직접 지시 |
 | 전체 현황, 개별 중단 | `/tasks`, 선택 후 `x` |
 | 역할별 진행 단계 요약 | 비서에게 "진행 상황 보여줘", 또는 `.claude/worktrees/*/ops/progress/<역할>.md` |
-| 동시에 일하는 worktree | `git worktree list` |
+| 동시에 일하는 worktree | 비서에게 "worktree 목록 보여줘" (병합 스크립트의 `list`) |
 | 요청 정리와 설계 | `ops/plans/` |
 | 업무 보고서 | `ops/reports/` |
 | 현재 역할 구성 | 비서에게 "지금 팀 보여줘", 또는 `ops/team.json`과 `.claude/agents/` |
 | 역할 변경 이력과 메모리 처리 | `ops/team-history.md`, git 이력 |
 | 역할별 기억 | `.claude/agent-memory/<역할>/MEMORY.md` |
 | 결정 이력 | `ops/decisions.md` |
-| 훅 기록 (시작·종료·검증) | `ops/audit-log.jsonl` |
+| 병합과 검증 기록 | `ops/audit-log.jsonl` |
 
 ## 운영 파일
 
 | 파일 | 내용 | 관리 |
 | --- | --- | --- |
-| `ops/team.json` | 프로젝트 역할 명단(`roles`, 역할마다 `verify`와 `worktree`), 플래너 등급표(`planner.tiers`), worktree 준비 명령(`worktree.setup`), 검증 명령, 기록 여부 | 비서 |
+| `ops/team.json` | 프로젝트 역할 명단(`roles`, 역할마다 `worktree`), 플래너 등급표(`planner.tiers`), worktree 준비 명령(`worktree.setup`), 병합 방식(`merge`), 검증 명령, 기록 여부 | 비서 |
 | `ops/plans/<업무>/` | 업무별 계획 폴더. `request.md`(요청 정리, 승인)는 비서, `design.md`(설계)는 플래너가 작성 | 비서, 플래너 |
-| `ops/.state/` | 훅 상태: 차단 횟수, 실행 중인 검증 대상 역할, 보류된 검증 (git 추적 제외) | 훅 |
+| `ops/.state/` | 병합 스크립트의 잠금 파일 (git 추적 제외) | 병합 스크립트 |
 | `ops/team-history.md` | 역할 변경 이력과 메모리 처리 표. 추가만 함 | 비서, 감사 |
 | `ops/state.md` | 확정 규칙, 진행 중인 업무, 감사 ID, 추가 검증 항목 | 감사 |
 | `ops/decisions.md` | 결정 이력. 추가만 함 | 감사 |
@@ -189,7 +192,7 @@ claude plugin install beaver-team@beavercoding --scope project
 | `.worktreeinclude` | worktree에 복사할 git 추적 제외 파일 목록 (`.env` 등). 프로젝트 루트 | 대표 |
 | `ops/reports/` | 비서 보고서 | 비서 |
 | `ops/archive/` | 재편으로 보관한 메모리 | 비서, 감사 |
-| `ops/audit-log.jsonl` | 훅 기록 (git 추적 제외) | 훅 |
+| `ops/audit-log.jsonl` | 병합과 검증 기록 (git 추적 제외) | 병합 스크립트 |
 
 ## 사용
 
@@ -204,49 +207,49 @@ claude plugin install beaver-team@beavercoding --scope project
 
 **완료까지 자동 진행**: `/goal <완료 조건>`. 조건은 "테스트 통과"처럼 출력으로 증명 가능한 형태로 쓴다.
 
-## 검증 훅 동작
+## 병합 스크립트 동작
 
-- 대상: `ops/team.json`의 `roles`에서 `verify`가 `true`인 프로젝트 역할
-- 역할이 종료하려 하면 `verify.commands`를 순서대로 실행한다.
-- 검증 위치
-  - worktree 역할: 그 역할의 worktree. 훅 입력의 `cwd`가 worktree를 가리키면 그것을 쓰고, 아니면 역할이 남긴 `.beaver/agent.json` 표식으로 찾는다.
-  - worktree를 찾지 못하거나 후보가 둘 이상이면 원래 작업 공간에서 잘못 검사하지 않고 보류로 기록한다.
-  - worktree에서 처음 검증할 때 `worktree.setup` 명령을 먼저 실행한다. 실패하면 검증 실패와 같이 차단한다.
-  - 그 밖의 역할: 원래 작업 공간
-- 시간 제한
-  - 명령마다 `timeoutSec`(기본 600초), 준비 명령을 포함한 전체 합계 `totalTimeoutSec`(기본 1500초)
-  - 전체 합계는 훅 자체의 제한 시간(1800초)보다 짧아야 한다. 그래야 훅이 강제 종료되기 전에 결과를 남긴다.
-  - 시간을 넘기면 명령이 띄운 하위 프로세스까지 모두 종료한다.
-- 하나라도 실패하면 종료가 차단되고 실패 출력의 끝부분 40줄이 역할에게 전달된다.
-- 같은 역할이 `maxBlocks`(기본 3)회 넘게 차단되면 무한 반복을 막기 위해 종료를 허용하고 경고를 표시한다.
-- **원래 작업 공간을 함께 쓰는 역할의 보호**
-  - worktree 역할은 서로 영향을 주지 않으므로 이 보호 대상이 아니다.
-  - worktree를 쓰지 않는 검증 대상 역할은 비서가 한 번에 하나만 실행한다.
-  - 이 규칙이 지켜지지 않아 그런 역할이 둘 이상 실행 중인데 검증이 실패하면, 실패 원인이 다른 역할의 작업 중 변경일 수 있다. 이때는 차단하지 않고 `ops/.state/verify-deferred.json`에 보류로 기록한다.
-  - 이후 원래 작업 공간에서 다른 역할 없이 검증이 통과하면 보류 기록이 자동으로 지워진다. 남아 있으면 비서가 검증 리더 검수로 확인한다.
-- 모든 결과는 `ops/audit-log.jsonl`에 기록된다.
+비서는 `beaver-team:merge` 스킬로 실행한다. 역할의 결과는 이 스크립트를 거쳐서만 원래 작업 공간에 들어온다.
+
+- 대상: `.beaver/agent.json` 표식이 있는 worktree만 다룬다. 대표나 다른 도구가 만든 worktree는 건드리지 않는다.
+- `merge <브랜치>`의 순서
+  1. 사전 확인: 역할의 worktree에 커밋하지 않은 변경이 없는지, 원래 작업 공간에 `ops/` 밖의 커밋하지 않은 변경이 없는지 확인한다. `ops/` 변경만 있으면 먼저 커밋한다.
+  2. worktree에서 준비 명령(역할이 아직 실행하지 않았을 때만)과 검증 명령 실행. 실패하면 병합하지 않는다.
+  3. 병합: `merge.strategy`에 따라 `git merge --no-ff`, 또는 rebase 후 fast-forward. 충돌하면 병합을 취소하고 충돌 파일 목록을 알린다.
+  4. 원래 작업 공간에서 검증 명령 실행. 실패하면 병합 직전 커밋으로 되돌린다. 먼저 병합된 브랜치와 함께 동작하지 않는 문제를 여기서 잡는다.
+  5. 정리: `git worktree remove`, `git branch -d`. 강제 삭제는 하지 않는다.
+- `merge.strategy`가 `pr`이면 2번 뒤에 브랜치를 푸시하고 `gh pr create`로 PR을 만든다. worktree와 브랜치는 리뷰 반영을 위해 남긴다.
+- 시간 제한: 명령마다 `timeoutSec`(기본 600초), 단계마다 합계 `totalTimeoutSec`(기본 1500초). 시간을 넘기면 하위 프로세스까지 모두 종료한다.
+- 동시에 두 병합이 원래 작업 공간을 바꾸지 않도록 `ops/.state/merge.lock`으로 막는다.
+- 종료 코드: 0 성공, 1 검증 실패, 2 충돌, 3 사전 조건 불충족. 모든 결과는 `ops/audit-log.jsonl`에 기록된다.
+
+### 훅을 쓰지 않는 이유
+- 0.3까지는 역할이 종료할 때 훅이 검증을 강제했다. 0.4에서 병합 지점의 검사로 옮겼다.
+- 훅이 역할의 worktree를 찾으려면 공식 문서에 없는 동작(종료 훅에 전달되는 작업 위치)에 기대야 했다. 병합 스크립트는 비서가 아는 브랜치 이름으로 위치를 찾는다.
+- 대신 잃는 것: 검증 실패 시 역할이 종료 직전 그 자리에서 고치던 구조. 지금은 역할이 마치기 전에 스스로 검증하고, 병합에서 실패하면 비서가 같은 역할을 재개해 고치게 하므로 왕복이 한 번 늘 수 있다.
+- 검증을 강제하는 힘은 "비서가 병합 스크립트로만 병합한다"는 규칙에 달려 있다. 스크립트가 검증, 병합, 되돌리기를 한 명령으로 묶어 비서가 단계를 빠뜨릴 여지를 줄였다.
 
 ## 알려진 제약과 확인 필요 사항
 
-- 공통 규칙 주입은 `SubagentStart` 훅의 `additionalContext`를 사용한다. 실제 세션에서 역할 문맥에 들어가는지는 `/beaver-team:selftest` 2번 항목으로 확인한다. 실패하면 점검 결과에 대체 방법이 안내된다.
+- 공통 규칙은 역할 파일 frontmatter의 `skills: [beaver-team:lead-rules]`로 전달한다. 공식 문서는 `skills` 항목이 스킬 전체 내용을 시작 시 넣는다고 설명하지만, 플러그인 스킬 이름(`beaver-team:` 접두어)을 쓸 수 있는지는 나와 있지 않다. `/beaver-team:selftest` 2번 항목으로 확인하고, 실패하면 점검 결과에 대체 방법이 안내된다.
+- 병합 스킬의 `allowed-tools`가 비서의 스크립트 실행 승인 창을 없애는지는 selftest 7-4로 확인한다. 표시되면 권한 허용 목록에 직접 추가한다.
 - 중첩 위임(역할이 작업자 호출)은 환경에 따라 동작하지 않는다는 제보가 있다. 같은 점검 항목으로 확인한다.
 - `.claude/settings.json`의 `"agent": "beaver-team:secretary"`처럼 플러그인 이름이 붙은 값이 인식되는지는 실제 실행으로 확인이 필요하다. 재시작 후 비서가 시작되지 않으면 `claude --agent beaver-team:secretary`로 실행한다.
 - 플러그인 에이전트(감사, 플래너)의 `memory: project` 저장 위치는 실제 실행으로 확인이 필요하다.
-- 플래너 등급은 비서가 Agent 도구를 호출할 때 `model`, `effort` 인자로 지정한다. 모델 지정이 적용되는지는 `/beaver-team:selftest` 8번 항목으로 확인한다. effort는 에이전트가 스스로 확인할 수 없어 점검하지 못한다.
+- 플래너 등급은 비서가 Agent 도구를 호출할 때 `model`, `effort` 인자로 지정한다. 모델 지정이 적용되는지는 `/beaver-team:selftest` 6번 항목으로 확인한다. effort는 에이전트가 스스로 확인할 수 없어 점검하지 못한다.
 - 역할 파일 쓰기는 보호 경로라 auto 모드에서는 분류 모델이 판단한다. 차단되면 승인이 필요하다.
-- worktree 동작 가운데 공식 문서에 없는 부분이 있다. `/beaver-team:selftest` 9번 항목으로 확인한다.
-  - `SubagentStop` 훅 입력의 `cwd`가 worktree를 가리키는지. 가리키지 않아도 표식으로 찾지만, 역할이 표식을 만들지 않으면 보류된다.
+- worktree 동작 가운데 공식 문서에 없는 부분이 있다. `/beaver-team:selftest` 7번 항목으로 확인한다.
   - worktree 역할의 `memory: project`가 원래 작업 공간과 worktree 가운데 어디에 쌓이는지
   - worktree 역할이 호출한 작업자가 같은 worktree에서 일하는지 (2번 항목)
   - 플러그인 에이전트 frontmatter의 `isolation` 지원 여부. 현재 worktree 역할은 모두 프로젝트 역할이라 해당하지 않는다.
 - worktree를 쓰려면 Claude Code 버전이 `isolation: worktree`를 지원해야 한다. 지원하는 최소 버전은 문서에 나와 있지 않다.
 - 동시에 실행하는 검증 명령이 같은 포트나 테스트 DB를 쓰면 worktree를 분리해도 서로 간섭한다. 테스트가 포트와 DB 이름을 실행마다 다르게 쓰도록 프로젝트 쪽에서 맞춰야 한다.
-- 실행 중인 역할을 확인하는 표시는 `SubagentStop` 훅이 실행되어야 지워진다. 역할이 비정상 종료하면 표시가 남고, 6시간이 지나야 무시된다. 그 사이에는 다른 역할의 검증 실패가 보류로 처리될 수 있다.
-- 역할이 질문을 남기려고 정상 종료할 때도 검증 명령이 실행된다. 작업 중간 상태라면 차단될 수 있다. 질문으로 검증을 건너뛰게 하면 검증을 피하는 경로가 되므로 의도적으로 두었다.
+- 검증 명령이 오래 걸리면 병합 하나에 검증이 두 번(worktree, 원래 작업 공간) 실행되어 시간이 두 배로 든다. 비서는 스크립트를 백그라운드로 실행하고 그동안 대표와 대화를 계속한다.
+- 실제 병합, 충돌 취소, 병합 후 되돌리기는 사용자 브랜치에 기록이 남으므로 selftest에서 점검하지 않는다. 이 저장소의 자동 테스트가 확인한다.
 
 ## 개발
 
-훅 테스트: `node --test tests/`. GitHub Actions가 Windows, macOS, Linux에서 같은 테스트를 실행한다.
+병합 스크립트 테스트: `node --test tests/`. GitHub Actions가 Windows, macOS, Linux에서 같은 테스트를 실행한다.
 
 ## 라이선스
 

@@ -4,12 +4,14 @@ description: 디자인 리더. 화면 구성, UI, 시각 산출물을 작성한�
 model: opus
 effort: high
 memory: project
+skills:
+  - beaver-team:lead-rules
 isolation: worktree
 background: true
 color: pink
 ---
 
-<!-- beaver-team 프로젝트 역할. 공통 규칙은 플러그인이 시작 시 자동 주입한다. 이 파일에는 이 역할 고유의 내용만 적는다. -->
+<!-- beaver-team 프로젝트 역할. 공통 규칙은 frontmatter의 skills 항목(beaver-team:lead-rules)으로 시작 시 읽힌다. 이 항목을 지우지 않는다. 이 파일에는 이 역할 고유의 내용만 적는다. -->
 
 너는 이 프로젝트의 디자인 리더다.
 

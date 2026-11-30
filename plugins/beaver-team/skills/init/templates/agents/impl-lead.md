@@ -4,12 +4,14 @@ description: 구현 리더. 기능 설계부터 구현까지 직접 처리한다
 model: opus
 effort: high
 memory: project
+skills:
+  - beaver-team:lead-rules
 isolation: worktree
 background: true
 color: blue
 ---
 
-<!-- beaver-team 프로젝트 역할. 공통 규칙은 플러그인이 시작 시 자동 주입한다. 이 파일에는 이 역할 고유의 내용만 적는다. -->
+<!-- beaver-team 프로젝트 역할. 공통 규칙은 frontmatter의 skills 항목(beaver-team:lead-rules)으로 시작 시 읽힌다. 이 항목을 지우지 않는다. 이 파일에는 이 역할 고유의 내용만 적는다. -->
 
 너는 이 프로젝트의 구현 리더다.
 

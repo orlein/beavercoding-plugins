@@ -1,9 +1,9 @@
 {
-  "version": 3,
+  "version": 4,
   "log": true,
   "roles": {
-    "impl-lead": { "verify": true, "worktree": true },
-    "design-lead": { "verify": true, "worktree": true }
+    "impl-lead": { "worktree": true },
+    "design-lead": { "worktree": true }
   },
   "planner": {
     "tiers": {
@@ -15,10 +15,13 @@
   "worktree": {
     "setup": []
   },
+  "merge": {
+    "strategy": "merge",
+    "remote": "origin"
+  },
   "verify": {
     "commands": [],
     "timeoutSec": 600,
-    "totalTimeoutSec": 1500,
-    "maxBlocks": 3
+    "totalTimeoutSec": 1500
   }
 }
