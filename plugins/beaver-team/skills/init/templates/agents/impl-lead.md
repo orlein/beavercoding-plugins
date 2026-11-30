@@ -4,6 +4,7 @@ description: 구현 리더. 기능 설계부터 구현까지 직접 처리한다
 model: opus
 effort: high
 memory: project
+isolation: worktree
 background: true
 color: blue
 ---

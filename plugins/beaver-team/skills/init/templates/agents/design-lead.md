@@ -4,6 +4,7 @@ description: 디자인 리더. 화면 구성, UI, 시각 산출물을 작성한�
 model: opus
 effort: high
 memory: project
+isolation: worktree
 background: true
 color: pink
 ---

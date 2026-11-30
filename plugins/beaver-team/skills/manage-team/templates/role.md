@@ -4,6 +4,7 @@ description: <한 줄. 언제 이 역할에 맡기는지. 다른 역할과 구�
 model: <opus | sonnet | haiku. fable은 대표 승인 필요>
 effort: <low | medium | high | xhigh>
 memory: project
+isolation: <worktree | 생략. 코드를 바꾸는 역할은 worktree. ops/team.json의 worktree 값과 맞춘다>
 background: true
 color: <red | blue | green | yellow | purple | orange | pink | cyan>
 ---

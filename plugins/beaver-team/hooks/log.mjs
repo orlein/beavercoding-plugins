@@ -12,6 +12,8 @@ try {
     event: input.hook_event_name,
     agent: input.agent_type,
     agent_id: input.agent_id,
+    // worktree 역할의 훅에서 cwd가 worktree를 가리키는지 확인하는 근거로 남긴다
+    cwd: input.cwd,
     message:
       input.hook_event_name === "SubagentStop"
         ? truncate(input.last_assistant_message, 800)

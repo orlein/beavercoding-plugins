@@ -2,8 +2,8 @@
   "version": 3,
   "log": true,
   "roles": {
-    "impl-lead": { "verify": true },
-    "design-lead": { "verify": true }
+    "impl-lead": { "verify": true, "worktree": true },
+    "design-lead": { "verify": true, "worktree": true }
   },
   "planner": {
     "tiers": {
@@ -12,9 +12,13 @@
       "critical": { "model": "fable", "effort": "xhigh" }
     }
   },
+  "worktree": {
+    "setup": []
+  },
   "verify": {
     "commands": [],
     "timeoutSec": 600,
+    "totalTimeoutSec": 1500,
     "maxBlocks": 3
   }
 }
