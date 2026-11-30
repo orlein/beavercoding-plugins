@@ -1,9 +1,16 @@
 {
-  "version": 2,
+  "version": 3,
   "log": true,
   "roles": {
     "impl-lead": { "verify": true },
     "design-lead": { "verify": true }
+  },
+  "planner": {
+    "tiers": {
+      "light": { "model": "sonnet", "effort": "medium" },
+      "standard": { "model": "opus", "effort": "medium" },
+      "critical": { "model": "fable", "effort": "xhigh" }
+    }
   },
   "verify": {
     "commands": [],

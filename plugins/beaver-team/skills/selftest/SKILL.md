@@ -34,6 +34,8 @@ beaver-team 구조를 점검한다. 제품 코드는 건드리지 않는다. 점
    5. `selftest-role2`를 삭제한다. 메모리가 `ops/archive/memory/selftest-role2-<날짜>/`로 옮겨졌는지 확인한다.
    6. `ops/team.json`과 `ops/team-history.md`에 변경이 기록되었는지 확인한다. 점검 기록은 이력에 남겨 둔다.
 
+8. **플래너 등급 호출**: `ops/team.json`의 `planner.tiers`를 읽는다. `light`와 `critical` 등급으로 `beaver-team:planner`를 한 번씩 호출한다. Agent 도구에 등급표의 `model`, `effort` 인자를 지정하고, "아무 파일도 수정하지 말고, 너를 실행하는 모델 이름만 보고할 것"이라고 요청한다. 두 응답의 모델 이름이 등급표와 맞으면 통과. effort는 에이전트가 스스로 확인할 수 없으므로 점검 대상에서 제외하고 보고서에 그 사실을 적는다.
+
 ## 사용자가 직접 확인할 항목
 아래는 화면 조작이 필요하므로 목록만 안내한다.
 - `/status`의 인증 방식이 구독 계정인지
@@ -52,5 +54,6 @@ beaver-team 구조를 점검한다. 제품 코드는 건드리지 않는다. 점
 - 4, 5 실패: 훅 실행 환경(node 경로) 확인, `claude --debug`로 훅 로그 확인
 - 6 실패: 역할이 `ops/state.md`를 직접 읽는 방식으로 대체
 - 7 실패: 실패한 단계와 오류를 기록하고, 역할 재편 시 메모리 이동을 수동으로 확인하도록 `ops/state.md`에 적는다
+- 8 실패: 호출할 때 모델 지정이 적용되지 않는 환경이다. 플래너가 항상 기본값(opus, medium. `standard` 등급과 같음)으로 실행된다고 `ops/state.md`의 "미해결 항목"에 적고, 등급별 플래너 에이전트 파일을 따로 두는 방안을 `ops/improvements.md`에 기록한다
 
 마지막으로 `ops/team.json`이 원래 내용으로 복원되었는지 다시 확인하고, 결과 요약을 `ops/reports/YYYY-MM-DD-selftest.md`로 저장한다.

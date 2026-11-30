@@ -41,10 +41,11 @@ export function projectRole(config, agentType) {
   return Object.prototype.hasOwnProperty.call(config.roles, agentType) ? config.roles[agentType] || {} : null;
 }
 
-// 이 역할이 검증 대상인지. 0.1 형식(verify.agents 목록)도 인정한다.
+// 이 역할이 검증 대상인지. 명단에서 verify가 true로 명시된 역할만 대상이다.
+// 0.1 형식(verify.agents 목록)도 인정한다.
 export function needsVerify(config, agentType) {
   const role = projectRole(config, agentType);
-  if (role) return role.verify !== false;
+  if (role) return role.verify === true;
   const legacy = config && config.verify && config.verify.agents;
   return Array.isArray(legacy) && legacy.includes(shortName(agentType));
 }

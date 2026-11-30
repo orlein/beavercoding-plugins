@@ -10,13 +10,14 @@ argument-hint: "[max|pro]"
 ## 1. 위치 확인
 - 현재 작업 디렉터리가 프로젝트 루트인지 확인한다. git 저장소가 아니면 계속 진행할지 사용자에게 질문한다. 역할 재편 기록이 git 이력에 의존하므로 git 저장소를 권장한다.
 - `ops/team.json`이 이미 있으면:
-  - `"version": 2`이면 설치된 프로젝트다. "검증 명령만 갱신", "중단" 가운데 무엇을 할지 질문한다.
-  - `version`이 없거나 1이면 0.1 설치본이다. "0.2로 업그레이드"를 제안한다. 업그레이드 내용은 7번 항목을 따른다.
+  - `"version": 3`이면 설치된 프로젝트다. "검증 명령만 갱신", "중단" 가운데 무엇을 할지 질문한다.
+  - `"version": 2`이면 0.2 설치본이다. "0.3으로 업그레이드"를 제안한다. 업그레이드 내용은 8번 항목을 따른다.
+  - `version`이 없거나 1이면 0.1 설치본이다. "0.3으로 업그레이드"를 제안한다. 7번 항목을 먼저 수행하고 8번 항목을 이어서 수행한다.
 
 ## 2. 사용자 확인 (AskUserQuestion으로 한 번에 질문)
-1. **요금제**: 인자로 `max` 또는 `pro`가 주어졌으면 묻지 않는다.
-   - Max, Ultra, Team 프리미엄 좌석 → 비서를 Fable로 실행
-   - Pro, Team 일반 좌석 → 비서를 Opus로 실행 (Fable은 사용 크레딧 과금 대상)
+1. **요금제**: 인자로 `max` 또는 `pro`가 주어졌으면 묻지 않는다. 비서는 요금제와 관계없이 Sonnet으로 실행된다. 요금제는 플래너 `critical` 등급의 모델만 결정한다.
+   - Max, Ultra, Team 프리미엄 좌석 → `critical` 등급을 Fable로 설정
+   - Pro, Team 일반 좌석 → `critical` 등급을 Opus로 설정 (Fable은 사용 크레딧 과금 대상)
 2. **시작 역할**:
    - "기본 역할로 시작" (권장): 구현 리더(`impl-lead`)와 디자인 리더(`design-lead`)를 만든다. 이후 비서가 프로젝트에 맞게 조정한다.
    - "비서가 설계": 역할 없이 시작하고, 첫 세션에서 비서가 프로젝트를 분석해 역할을 만든다. 코드가 거의 없는 새 프로젝트에는 권장하지 않는다.
@@ -25,6 +26,7 @@ argument-hint: "[max|pro]"
 ## 3. 운영 파일 생성
 - `${CLAUDE_SKILL_DIR}/templates/ops/` 아래 파일을 프로젝트의 `ops/`로 복사한다. 같은 이름의 파일이 있으면 건너뛰고 건너뛴 목록을 기록한다.
 - `ops/team.json`의 `verify.commands`에 확정한 검증 명령을 넣는다.
+- Pro 계열이면 `ops/team.json`의 `planner.tiers.critical.model`을 `opus`로 바꾼다. 나머지 등급은 템플릿 값을 유지한다.
 - "비서가 설계"를 골랐다면 `ops/team.json`의 `roles`를 `{}`로 비우고, `ops/state.md`의 "미해결 항목"에 "프로젝트 역할 설계 필요 (beaver-team:manage-team)"를 적는다.
 
 ## 4. 시작 역할 생성
@@ -32,8 +34,7 @@ argument-hint: "[max|pro]"
 `ops/team-history.md` 끝에 "YYYY-MM-DD 추가: impl-lead, design-lead (init 기본 역할)"을 기록한다.
 
 ## 5. 비서 실행 설정
-- **Max 계열**: `.claude/settings.json`에 `"agent": "beaver-team:secretary"`를 추가한다.
-- **Pro 계열**: `${CLAUDE_SKILL_DIR}/../../agents/secretary.md`를 읽어 `.claude/agents/secretary.md`로 저장한다. 저장할 때 frontmatter의 `model: fable`을 `model: opus`로 바꾸고 `effort: xhigh` 줄을 추가한다. 그리고 `.claude/settings.json`에 `"agent": "secretary"`를 추가한다.
+- 요금제와 관계없이 `.claude/settings.json`에 `"agent": "beaver-team:secretary"`를 추가한다. 비서는 플러그인에 있는 Sonnet 비서를 그대로 쓴다.
 - `.claude/settings.json`이 이미 있으면 기존 키를 유지한 채 병합한다. 기존 `agent` 값이 있으면 바꾸기 전에 질문한다.
 - `.claude/` 아래 파일은 Claude Code의 보호 경로라 쓸 때마다 승인 창이 표시된다. 시작 전에 사용자에게 알린다.
 
@@ -55,10 +56,17 @@ ops/audit-log.jsonl
 - `ops/team-history.md`가 없으면 템플릿에서 복사한다.
 - 0.1의 플러그인 역할이 남긴 메모리 디렉터리가 `.claude/agent-memory/` 아래에 있으면 목록을 보여 주고, 감사가 새 역할 메모리로 재해석하도록 첫 세션의 미해결 항목에 적는다.
 
-## 8. 완료 안내
+## 8. 0.2에서 업그레이드할 때
+- `ops/team.json`에 템플릿의 `planner` 항목을 추가하고 `"version": 3`으로 바꾼다. 요금제 질문 결과에 따라 `critical` 모델을 정한다. 나머지 값은 유지한다.
+- `ops/plans/` 디렉터리를 만든다.
+- `.claude/agents/secretary.md`가 있으면 0.2의 Pro용 비서 복사본이다. 이 파일은 플러그인 비서의 업데이트를 받지 못한다. 사용자에게 알리고 동의하면 `git rm .claude/agents/secretary.md`로 지우고 `.claude/settings.json`의 `agent` 값을 `"beaver-team:secretary"`로 바꾼다. 사용자가 고친 내용이 있어 남기겠다고 하면 그대로 두고, 플래너 관련 내용이 빠져 있다고 알린다.
+- `ops/team-history.md` 끝에 "YYYY-MM-DD 업그레이드: 0.3 (비서 Sonnet 전환, 플래너 추가)"를 기록한다.
+
+## 9. 완료 안내
 다음 내용을 사용자에게 보고한다.
 - 만든 파일과 건너뛴 파일 목록
 - 확정한 검증 명령과 시작 역할
+- 플래너 등급표 (`ops/team.json`의 `planner.tiers`). 비서에게 "플래너 등급을 이렇게 바꿔"라고 말해 조정할 수 있다고 안내한다.
 - 다음 단계:
   1. Claude Code를 종료하고 다시 `claude`로 실행한다. 비서가 자동으로 시작된다. `.claude/agents/`를 새로 만들었다면 이 재시작이 있어야 역할이 인식된다.
   2. `/status`로 인증 방식이 구독 계정인지 확인한다.

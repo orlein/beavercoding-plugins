@@ -1,6 +1,6 @@
 # beaver-team
 
-Claude Code용 위임 구조 플러그인. 사용자는 비서와만 대화한다. 비서는 프로젝트에 맞게 역할을 구성·재편하며 업무를 맡기고, 역할을 바꿀 때는 감사가 기존 메모리를 재해석해 새 구성으로 옮긴다. 역할이 종료하려 하면 훅이 테스트·타입 검사·린트를 강제 실행한다.
+Claude Code용 위임 구조 플러그인. 사용자는 Sonnet 비서와만 대화한다. 비서는 대화를 정리하고, 판단과 설계는 업무 등급에 맞는 모델로 실행한 플래너에게 맡긴다. 비서는 그 설계에 따라 프로젝트 역할을 구성·재편하며 업무를 맡기고, 역할을 바꿀 때는 감사가 기존 메모리를 재해석해 새 구성으로 옮긴다. 역할이 종료하려 하면 훅이 테스트·타입 검사·린트를 강제 실행한다.
 
 ## 설치
 
@@ -11,7 +11,7 @@ Claude Code용 위임 구조 플러그인. 사용자는 비서와만 대화한�
 또는 셸에서:
 
 ```bash
-claude plugin marketplace add <owner>/<repo>
+claude plugin marketplace add orlein/beaver-team
 claude plugin install beaver-team@beavercoding
 ```
 

@@ -4,7 +4,7 @@ description: 프로젝트 역할을 추가·수정·이름 변경·통합·분�
 argument-hint: "[추가|수정|이름변경|통합|분리|삭제] [역할]"
 ---
 
-프로젝트 역할의 구성을 바꾼다. 기본 뼈대(`beaver-team:auditor`, `beaver-team:verify-lead`, `beaver-team:explorer`, `beaver-team:worker`, 비서)는 대상이 아니다.
+프로젝트 역할의 구성을 바꾼다. 기본 뼈대(`beaver-team:planner`, `beaver-team:auditor`, `beaver-team:verify-lead`, `beaver-team:explorer`, `beaver-team:worker`, 비서)는 대상이 아니다.
 
 ## 원칙
 - **기억은 버리지 않는다.** 역할이 바뀌거나 사라져도 그 역할이 쌓은 메모리는 감사가 재해석해 새 구성으로 옮기고, 옮길 곳이 없으면 보관한다.
@@ -15,7 +15,7 @@ argument-hint: "[추가|수정|이름변경|통합|분리|삭제] [역할]"
 
 ## 이름 규칙
 - 영문 소문자, 숫자, 하이픈만 사용한다. 예: `backend-lead`, `balance-designer`
-- `secretary`, `auditor`, `verify-lead`, `explorer`, `worker`는 사용하지 않는다.
+- `secretary`, `planner`, `auditor`, `verify-lead`, `explorer`, `worker`는 사용하지 않는다.
 - 이미 `ops/archive/memory/`에 같은 이름의 보관본이 있으면, 그 기억을 되살릴지 먼저 감사에게 검토를 맡긴다.
 
 ## 파일 위치
