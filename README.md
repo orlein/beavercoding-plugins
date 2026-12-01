@@ -107,12 +107,12 @@ Claude Code 기본 기능(하위 에이전트, 스킬, 플러그인, worktree)�
 
 ### 1. 마켓플레이스로 설치 (권장)
 
-저장소: https://github.com/orlein/beaver-team-marketplace
+저장소: https://github.com/orlein/beaver-team
 
 **컴퓨터 전체에 적용**
 
 ```bash
-claude plugin marketplace add orlein/beaver-team-marketplace
+claude plugin marketplace add orlein/beaver-team
 claude plugin install beaver-team@beavercoding
 ```
 
@@ -121,7 +121,7 @@ claude plugin install beaver-team@beavercoding
 프로젝트 루트에서 실행한다.
 
 ```bash
-claude plugin marketplace add orlein/beaver-team-marketplace --scope project
+claude plugin marketplace add orlein/beaver-team --scope project
 claude plugin install beaver-team@beavercoding --scope project
 ```
 
@@ -130,7 +130,7 @@ claude plugin install beaver-team@beavercoding --scope project
 ```json
 {
   "extraKnownMarketplaces": {
-    "beavercoding": { "source": { "source": "github", "repo": "orlein/beaver-team-marketplace" } }
+    "beavercoding": { "source": { "source": "github", "repo": "orlein/beaver-team" } }
   },
   "enabledPlugins": { "beaver-team@beavercoding": true }
 }
