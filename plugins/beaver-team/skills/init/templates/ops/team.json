@@ -7,7 +7,6 @@
   },
   "planner": {
     "tiers": {
-      "light": { "model": "sonnet", "effort": "medium" },
       "standard": { "model": "opus", "effort": "medium" },
       "critical": { "model": "fable", "effort": "xhigh" }
     }

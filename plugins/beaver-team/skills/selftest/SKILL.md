@@ -35,7 +35,7 @@ beaver-team 구조를 점검한다. 제품 코드는 건드리지 않는다. 점
    5. `selftest-role2`를 삭제한다. 메모리가 `ops/archive/memory/selftest-role2-<날짜>/`로 옮겨졌는지 확인한다.
    6. `ops/team.json`과 `ops/team-history.md`에 변경이 기록되었는지 확인한다. 점검 기록은 이력에 남겨 둔다.
 
-6. **플래너 등급 호출**: `ops/team.json`의 `planner.tiers`를 읽는다. `light`와 `critical` 등급으로 `beaver-team:planner`를 한 번씩 호출한다. Agent 도구에 등급표의 `model`, `effort` 인자를 지정하고, "아무 파일도 수정하지 말고, 너를 실행하는 모델 이름만 보고할 것"이라고 요청한다. 두 응답의 모델 이름이 등급표와 맞으면 통과. effort는 에이전트가 스스로 확인할 수 없으므로 점검 대상에서 제외하고 보고서에 그 사실을 적는다.
+6. **플래너 등급 호출**: `ops/team.json`의 `planner.tiers`를 읽는다. `standard`와 `critical` 등급으로 `beaver-team:planner`를 한 번씩 호출한다. Agent 도구에 등급표의 `model`, `effort` 인자를 지정하고, "아무 파일도 수정하지 말고, 너를 실행하는 모델 이름만 보고할 것"이라고 요청한다. 두 응답의 모델 이름이 등급표와 맞으면 통과. effort는 에이전트가 스스로 확인할 수 없으므로 점검 대상에서 제외하고 보고서에 그 사실을 적는다.
 
 7. **worktree 병렬 작업과 병합 스크립트** (`impl-lead`가 worktree 역할일 때만): 시작 전에 사용자에게 "준비 명령(의존성 설치)이 worktree마다 실행되어 몇 분 걸릴 수 있다. 점검용 브랜치는 병합하지 않고 지운다"고 알린다. `ops/team.json`의 `verify.commands`를 `["node -e \"process.exit(0)\""]`로 잠시 바꾸고 커밋하지 않는다. 준비 명령은 그대로 둔다.
    1. `impl-lead`를 두 번 동시에 실행한다. 위임문에 "메모리 기록 보류"를 적는다. 각각에게 "작업 위치와 브랜치를 보고하고, `selftest-<A 또는 B>.txt`를 만들어 커밋한 뒤 종료할 것"을 요청한다.
