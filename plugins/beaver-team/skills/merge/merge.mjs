@@ -11,7 +11,7 @@
 //
 // 종료 코드: 0 성공, 1 검증 실패, 2 병합 충돌, 3 사전 조건 불충족이나 사용법 오류
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync, statSync, appendFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync, statSync, appendFileSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const META_DIR = ".beaver";
@@ -47,8 +47,16 @@ function gitOut(cwd, args) {
   return r.ok ? r.out : null;
 }
 
+// 같은 위치를 가리키는 다른 표기를 하나로 맞춘다.
+// macOS의 /var와 /private/var 같은 심볼릭 링크, Windows의 짧은 이름(RUNNER~1)을 실제 경로로 바꾼다.
 function normalize(path) {
-  const p = resolve(path).replace(/[\\/]+$/, "");
+  let p = resolve(path);
+  try {
+    p = realpathSync.native(p);
+  } catch {
+    // 없는 경로는 그대로 비교한다.
+  }
+  p = p.replace(/[\\/]+$/, "");
   return isWindows ? p.toLowerCase() : p;
 }
 
