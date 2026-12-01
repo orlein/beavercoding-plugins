@@ -16,6 +16,8 @@ claude plugin marketplace add orlein/beavercoding-plugins
 claude plugin install beaver-team@beavercoding
 ```
 
+예전 주소(`orlein/beaver-team-marketplace`)로 설치했다면 저장소 루트 README의 "예전 주소로 설치한 경우 (재등록)"를 따라 새 주소로 다시 등록한다.
+
 ## 빠른 시작
 
 1. 프로젝트 루트에서 `claude` 실행

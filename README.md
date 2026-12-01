@@ -136,6 +136,26 @@ claude plugin install beaver-team@beavercoding --scope project
 }
 ```
 
+**예전 주소로 설치한 경우 (재등록)**
+
+이 저장소의 예전 이름은 `orlein/beaver-team-marketplace`다. 예전 주소로 등록한 마켓플레이스도 지금은 GitHub가 새 주소로 연결해 주므로 그대로 업데이트된다. 다만 같은 계정에 예전 이름의 저장소가 새로 생기면 이 연결이 끊긴다. 아래 순서로 새 주소에 다시 등록해 두는 것을 권장한다. 마켓플레이스 이름(`beavercoding`)과 플러그인 이름(`beaver-team@beavercoding`)은 그대로라서, 다시 설치해도 프로젝트의 `ops/`와 `.claude/` 설정은 그대로 유지된다.
+
+1. 현재 등록 주소를 확인한다. 목록에서 `beavercoding`의 주소가 `beaver-team-marketplace`이면 재등록 대상이다.
+
+   ```bash
+   claude plugin marketplace list
+   ```
+
+2. 컴퓨터 전체에 설치했다면 아래를 실행한다. 마켓플레이스를 제거하면 그 마켓플레이스로 설치한 플러그인도 함께 제거될 수 있어서 마지막 줄로 다시 설치한다.
+
+   ```bash
+   claude plugin marketplace remove beavercoding --scope user
+   claude plugin marketplace add orlein/beavercoding-plugins
+   claude plugin install beaver-team@beavercoding
+   ```
+
+3. 특정 저장소에만 설치했다면 프로젝트 루트에서 2번 명령의 `--scope user`를 `--scope project`로 바꾸고, 나머지 두 줄에도 `--scope project`를 붙여 실행한다. `remove`에서 `--scope`를 빼면 모든 범위의 등록이 함께 지워진다. 이어서 `.claude/settings.json`의 `extraKnownMarketplaces.beavercoding.source.repo`가 `orlein/beavercoding-plugins`인지 확인하고, 아니면 고쳐서 커밋한다. 팀원은 이 커밋을 받은 뒤 다음 세션부터 새 주소를 쓴다.
+
 ### 2. 마켓플레이스 없이 저장소에 포함
 
 `plugins/beaver-team` 폴더를 프로젝트의 `.claude/skills/beaver-team/`으로 복사하고 커밋한다. 처음 열 때 작업 공간 신뢰 확인을 승인하면 로드된다. 업데이트는 폴더를 다시 복사해야 한다.
