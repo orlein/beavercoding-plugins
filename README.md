@@ -249,7 +249,7 @@ claude plugin install beaver-team@beavercoding --scope project
 
 ## 개발
 
-병합 스크립트 테스트: `node --test tests/`. GitHub Actions가 Windows, macOS, Linux에서 같은 테스트를 실행한다.
+병합 스크립트 테스트: `node --test "tests/*.test.mjs"`. GitHub Actions가 Windows, macOS, Linux에서 같은 테스트를 실행한다.
 
 ## 라이선스
 

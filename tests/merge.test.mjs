@@ -1,4 +1,4 @@
-// beaver-team 병합 스크립트 테스트. 실행: node --test tests/
+// beaver-team 병합 스크립트 테스트. 실행: node --test "tests/*.test.mjs"
 // 임시 git 저장소와 worktree를 만들고, 스크립트를 실제 프로세스로 실행해 결과를 확인한다.
 import { test } from "node:test";
 import assert from "node:assert/strict";
