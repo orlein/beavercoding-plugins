@@ -5,13 +5,14 @@ Claude Code용 위임 구조 플러그인. 사용자는 Sonnet 비서와만 대�
 ## 설치
 
 ```bash
-/plugin install beaver-team --marketplace orlein/beaver-team
+/plugin marketplace add orlein/beaver-team-marketplace
+/plugin install beaver-team@beavercoding
 ```
 
 또는 셸에서:
 
 ```bash
-claude plugin marketplace add orlein/beaver-team
+claude plugin marketplace add orlein/beaver-team-marketplace
 claude plugin install beaver-team@beavercoding
 ```
 
